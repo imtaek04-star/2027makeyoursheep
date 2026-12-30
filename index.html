@@ -97,7 +97,7 @@ dialog h2{font:400 33px/1.1 GC,G,Galmuri11,sans-serif;margin:0 0 18px}
 <img class="c" data-a="cover" alt="빨간 양"><img class="m" data-a="credit" alt="h.h0us3 제작"></main>
 <button id="story" hidden><img alt=""></button>
 <main id="game" hidden>
-<header><h1 id="name"></h1><div><button class="line" id="snd"></button><button class="line" id="dexb"></button><button class="red" id="fin">이 양으로 완성</button></div></header>
+<header><h1 id="name"></h1><div><button class="line" id="snd"></button><button class="line" id="dexb"></button><button class="line" id="ranchb">목장 보기</button><button class="red" id="fin">이 양으로 완성</button></div></header>
 <div id="stage"><div class="shadow"></div><div id="sheep"><img alt=""></div><div id="say" hidden></div></div>
 <button id="lucy" aria-label="루시 양"><span hidden>데이비드..</span></button>
 <div id="msg" role="status"></div><div id="cats" role="group" aria-label="카테고리"></div><div id="foods"></div>
@@ -387,7 +387,7 @@ function see(f){if(!seen.includes(f)){seen.push(f);store.set('seen',seen)}}
 function hud(){
  const moon=S.form=='lucy',G=$('#game');if(G.classList.contains('moon')!=moon){G.classList.toggle('moon',moon);moon?G.style.setProperty('--moon',`url(${A.lucy.src})`):G.style.removeProperty('--moon')}
  music(moon&&sound);
- const F=FORMS[S.form];$('#name').textContent=busy?'???':nm();$('#dexb').textContent=`도감 ${seen.length}/${Object.keys(FORMS).length}`;$('#snd').textContent=sound?'소리 켬':'소리 끔';$('#fin').disabled=busy;$('#fin').hidden=S.form=='lamb'||busy;
+ const F=FORMS[S.form];$('#name').textContent=busy?'???':nm();$('#dexb').textContent=`도감 ${seen.length}/${Object.keys(FORMS).length}`;$('#snd').textContent=sound?'소리 켬':'소리 끔';$('#fin').disabled=$('#ranchb').disabled=busy;$('#fin').hidden=S.form=='lamb'||busy;
  const one=S.form=='lamb'||JOBS[S.form]||ENDS.includes(S.form);$('#cats').hidden=one;$('#enter').hidden=S.form!='grad'||busy;$('#rob').hidden=S.form!='thief'||busy;$('#anew').textContent=S.form=='tired'?'다시 일하러 가기':'새 양 키우기';$('#anew').hidden=!ENDS.includes(S.form)||busy;$('#foods').className=one?'one':'c-'+cat+(S.form=='fit'&&S.syr?' syr':'');document.querySelectorAll('#cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==cat));
  for(const k in FOODS){const I=FOODS[k],b=$('#f_'+k);b.hidden=I.cat!=cat||ENDS.includes(S.form)||JOBS[S.form]&&k!=JOBS[S.form].item||S.form=='lamb'&&k!='grass'||k=='steal'&&S.form!='runner'||k=='syringe'&&!(S.form=='fit'&&S.syr); // 아기양은 풀만
   b.disabled=busy;b.setAttribute('aria-pressed',pick==k&&!b.disabled);}}
@@ -493,7 +493,7 @@ $('#brag').onclick=()=>{if(bragged==S)return ranch();$('#join form').reset();$('
 $('#join form').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('[type=submit]'),me=S,v={form:S.form},err=s=>{$('#join .err').textContent=s;$('#join .err').hidden=false};if(b.disabled)return;
  for(const k of['name','intro','wish']){v[k]=f.elements[k].value.replace(/\s+/g,' ').trim();if(!v[k]){err('이름, 소개글, 소망을 모두 적어 주세요.');f.elements[k].focus();return}}
  b.disabled=true;try{const id=await db.add(v);mine.push(id);store.set('mine',mine);bragged=me;$('#brag').textContent='양 목장 보러 가기';$('#join').close();const h=put({...v,id,grass:0},[1003,330]);h.jump=1;await ranch();beep([[523,0,.12],[659,.12,.12],[784,.24,.25]])}catch{err('목장에 넣지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}b.disabled=false};
-$('#visit').onclick=()=>ranch();
+$('#visit').onclick=$('#ranchb').onclick=()=>ranch();
 const load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=s});
 async function card(){const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d'),a=A[S.form];x.fillStyle='#fff';x.fillRect(0,0,1080,1080);
  const[t,s,m]=await Promise.all([load(A.title.src),load(a.src),load(A.credit.src)]);await Promise.all([document.fonts.load('66px GC'),document.fonts.load('36px G')]).catch(()=>{});
